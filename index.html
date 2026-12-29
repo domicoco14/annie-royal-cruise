@@ -440,6 +440,9 @@ details.faq p{color:var(--muted);font-size:.92rem;padding:0 0 20px;max-width:660
   border-color:var(--gold);box-shadow:0 0 0 3px rgba(226,163,39,.15);
 }
 .field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23E2A327' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.duration-note{margin:0;font-size:.85rem;font-weight:700;color:var(--gold)}
+.duration-note:empty{display:none}
+.duration-note.bad{color:#FF8A7A}
 .form-card .btn{width:100%;margin-top:18px}
 .form-note{font-size:.76rem;color:#8e8e8e;margin-top:12px;text-align:center}
 @media (max-width:900px){
@@ -726,7 +729,7 @@ footer{background:#050505;border-top:1px solid var(--line);padding:54px 0 28px}
       <div class="section-head reveal">
         <span class="kicker">Services</span>
         <h2>Built around <em class="serif">your</em> schedule</h2>
-        <p>From a single airport run to a full weekend itinerary, we make transportation the easiest part of your plans.</p>
+        <p>From an airport pickup to a full weekend itinerary, we make transportation the easiest part of your plans.</p>
       </div>
 
       <div class="services-grid">
@@ -811,7 +814,7 @@ footer{background:#050505;border-top:1px solid var(--line);padding:54px 0 28px}
           </li>
           <li>
             <span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-            <div><strong>Flexible packages</strong><span>Single trips, full-day hires, group charters and custom itineraries.</span></div>
+            <div><strong>Flexible packages</strong><span>12-hour, 24-hour and multi-day hires, group charters and custom itineraries.</span></div>
           </li>
         </ul>
       </div>
@@ -831,7 +834,7 @@ footer{background:#050505;border-top:1px solid var(--line);padding:54px 0 28px}
         <div class="step reveal">
           <span class="step-num">01</span>
           <h3>Tell us your plan</h3>
-          <p>Send us a WhatsApp message with your pickup location, destination, date and time.</p>
+          <p>Send us a WhatsApp message with your start and stop time, pickup location and drop-off location. Rentals are 12 hours minimum.</p>
         </div>
         <div class="step reveal">
           <span class="step-num">02</span>
@@ -858,7 +861,11 @@ footer{background:#050505;border-top:1px solid var(--line);padding:54px 0 28px}
       <div class="faq-wrap reveal">
         <details class="faq">
           <summary>How do I book a vehicle?</summary>
-          <p>Tap any “Book on WhatsApp” button on this page. Send us your pickup point, destination, date and time, and we’ll confirm availability and pricing.</p>
+          <p>Tap any “Book on WhatsApp” button on this page. Send us your start and stop time, pickup and drop-off locations, and we’ll confirm availability and pricing.</p>
+        </details>
+        <details class="faq">
+          <summary>How long can I rent for?</summary>
+          <p>Rentals are 12 hours minimum. You can book 12 hours, 24 hours, 2 days or longer.</p>
         </details>
         <details class="faq">
           <summary>Do you provide chauffeurs?</summary>
@@ -954,16 +961,43 @@ footer{background:#050505;border-top:1px solid var(--line);padding:54px 0 28px}
               </select>
             </div>
             <div class="field">
-              <label for="date">Date</label>
-              <input id="date" name="date" type="date" />
+              <label for="startDate">Start date</label>
+              <input id="startDate" name="startDate" type="date" required />
             </div>
             <div class="field">
-              <label for="time">Pickup time</label>
-              <input id="time" name="time" type="time" />
+              <label for="startTime">Start time</label>
+              <input id="startTime" name="startTime" type="time" required />
             </div>
             <div class="field full">
-              <label for="message">Pickup &amp; drop-off details</label>
-              <textarea id="message" name="message" placeholder="e.g. Pickup from Lekki Phase 1, drop off at MMIA Terminal 1."></textarea>
+              <label for="duration">How long? (minimum 12 hours)</label>
+              <select id="duration" name="duration">
+                <option value="12">12 hours</option>
+                <option value="24">24 hours</option>
+                <option value="48">2 days</option>
+                <option value="72">3 days</option>
+                <option value="">Other (set stop date and time)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="endDate">Stop date</label>
+              <input id="endDate" name="endDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="endTime">Stop time</label>
+              <input id="endTime" name="endTime" type="time" required />
+            </div>
+            <p class="field full duration-note" id="durationNote" aria-live="polite"></p>
+            <div class="field full">
+              <label for="pickup">Pickup location</label>
+              <input id="pickup" name="pickup" type="text" placeholder="e.g. Lekki Phase 1" required />
+            </div>
+            <div class="field full">
+              <label for="dropoff">Drop-off location</label>
+              <input id="dropoff" name="dropoff" type="text" placeholder="e.g. MMIA Terminal 1" required />
+            </div>
+            <div class="field full">
+              <label for="message">Anything else? (optional)</label>
+              <textarea id="message" name="message" placeholder="e.g. Number of passengers, places you’ll visit."></textarea>
             </div>
           </div>
           <button class="btn btn-gold" type="submit">
@@ -1095,13 +1129,6 @@ footer{background:#050505;border-top:1px solid var(--line);padding:54px 0 28px}
     if (video.error || video.networkState === 3) hideVideo();
   }
 
-  // No past dates in the booking form
-  var dateEl = document.getElementById('date');
-  if (dateEl) {
-    var now = new Date();
-    dateEl.min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  }
-
   // Play one video at a time
   document.addEventListener('play', function (e) {
     document.querySelectorAll('video').forEach(function (v) {
@@ -1109,29 +1136,82 @@ footer{background:#050505;border-top:1px solid var(--line);padding:54px 0 28px}
     });
   }, true);
 
-  // Booking form -> WhatsApp
+  // Booking form -> WhatsApp (rentals are 12 hours minimum)
   var form = document.getElementById('bookingForm');
   if (form) {
+    var el = form.elements;
+    var note = document.getElementById('durationNote');
+    var MIN_HOURS = 12;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    var read = function (date, time) { return date && time ? new Date(date + 'T' + time) : null; };
+    var nice = function (d) {
+      return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+    };
+    var length = function (hours) {
+      var days = Math.floor(hours / 24), rest = Math.round((hours - days * 24) * 100) / 100, out = [];
+      if (hours <= 24) return Math.round(hours * 100) / 100 + ' hours';
+      out.push(days + (days === 1 ? ' day' : ' days'));
+      if (rest) out.push(rest + (rest === 1 ? ' hour' : ' hours'));
+      return out.join(' ');
+    };
+
+    var update = function () {
+      var start = read(el.startDate.value, el.startTime.value);
+      if (start && el.duration.value) {
+        var stop = new Date(start.getTime() + el.duration.value * 3600000);
+        el.endDate.value = ymd(stop);
+        el.endTime.value = pad(stop.getHours()) + ':' + pad(stop.getMinutes());
+      }
+      el.startDate.min = ymd(new Date());
+      el.endDate.min = el.startDate.value || el.startDate.min;
+
+      var end = read(el.endDate.value, el.endTime.value);
+      var startError = '', endError = '', text = '';
+      if (start && start < new Date()) startError = 'Please choose a start time in the future.';
+      if (start && end) {
+        var hours = (end - start) / 3600000;
+        if (hours < MIN_HOURS) endError = 'Rentals are 12 hours minimum. Please choose a later stop time.';
+        else text = 'Rental length: ' + length(hours);
+      }
+      el.startTime.setCustomValidity(startError);
+      el.endTime.setCustomValidity(endError);
+      note.textContent = startError || endError || text;
+      note.classList.toggle('bad', !!(startError || endError));
+    };
+
+    ['startDate', 'startTime', 'duration'].forEach(function (n) {
+      el[n].addEventListener('input', update);
+      el[n].addEventListener('change', update);
+    });
+    ['endDate', 'endTime'].forEach(function (n) {
+      var manual = function () { el.duration.value = ''; update(); };
+      el[n].addEventListener('input', manual);
+      el[n].addEventListener('change', manual);
+    });
+    update();
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      update();
+      if (!form.reportValidity()) return;
 
-      var name = form.name.value.trim();
-      var phone = form.phone.value.trim();
-      var ride = form.ride.value;
-      var date = form.date.value;
-      var time = form.time.value;
-      var message = form.message.value.trim();
-
+      var start = read(el.startDate.value, el.startTime.value);
+      var end = read(el.endDate.value, el.endTime.value);
+      var message = el.message.value.trim();
       var lines = [
         'Hello Annies Royal Cruise! I would like to make a booking.',
         '',
-        'Name: ' + name,
-        'Phone: ' + phone,
-        'Ride: ' + ride
+        'Name: ' + el.namedItem('name').value.trim(),
+        'Phone: ' + el.phone.value.trim(),
+        'Ride: ' + el.ride.value,
+        'Start: ' + nice(start),
+        'Stop: ' + nice(end),
+        'Length: ' + length((end - start) / 3600000),
+        'Pickup location: ' + el.pickup.value.trim(),
+        'Drop-off location: ' + el.dropoff.value.trim()
       ];
-      if (date) lines.push('Date: ' + date);
-      if (time) lines.push('Pickup time: ' + time);
-      if (message) lines.push('Details: ' + message);
+      if (message) lines.push('Notes: ' + message);
 
       var url = 'https://wa.me/2349074125910?text=' + encodeURIComponent(lines.join('\n'));
       if (!window.open(url, '_blank')) window.location.href = url;
